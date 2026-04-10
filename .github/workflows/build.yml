@@ -1,0 +1,38 @@
+name: Build Flutter APK
+
+on:
+  push:
+    branches:
+      - main # mainブランチにプッシュされたら自動実行
+  workflow_dispatch: # 手動でビルドボタンを押せるようにする設定
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # GitHubが用意する仮想マシン
+
+    steps:
+      - name: リポジトリのコードを取得
+        uses: actions/checkout@v4
+
+      - name: Java環境のセットアップ (Androidビルドに必須)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Flutter環境のセットアップ
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: パッケージのインストール
+        run: flutter pub get
+
+      - name: APKのビルド (リリース版)
+        run: flutter build apk --release
+
+      - name: 成果物(APK)のアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
